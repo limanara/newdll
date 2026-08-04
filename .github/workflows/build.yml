@@ -1,0 +1,53 @@
+name: Compilar CPM Client
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Gerar CPMClient.dll
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Mostrar ferramentas
+        run: |
+          cmake --version
+          git --version
+
+      - name: Configurar projeto
+        run: cmake -G "Visual Studio 17 2022" -A x64 -S . -B build
+
+      - name: Compilar em Release
+        run: cmake --build build --config Release
+
+      - name: Localizar DLL
+        shell: powershell
+        run: |
+          Get-ChildItem -Path build -Filter CPMClient.dll -Recurse
+
+      - name: Preparar pacote
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path artifact
+          $dll = Get-ChildItem -Path build -Filter CPMClient.dll -Recurse | Select-Object -First 1
+
+          if (-not $dll) {
+            throw "CPMClient.dll não foi encontrada."
+          }
+
+          Copy-Item $dll.FullName "artifact/CPMClient.dll"
+          Copy-Item "README.md" "artifact/README.md"
+          Copy-Item "connection.example.json" "artifact/connection.example.json"
+
+      - name: Disponibilizar CPM Client
+        uses: actions/upload-artifact@v4
+        with:
+          name: CPM-Client-Windows
+          path: artifact
+          if-no-files-found: error
