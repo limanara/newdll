@@ -18,10 +18,11 @@ jobs:
       - name: Mostrar ferramentas
         run: |
           cmake --version
+          cmake --help
           git --version
 
       - name: Configurar projeto
-        run: cmake -G "Visual Studio 17 2022" -A x64 -S . -B build
+        run: cmake -S . -B build
 
       - name: Compilar em Release
         run: cmake --build build --config Release
@@ -35,7 +36,9 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path artifact
-          $dll = Get-ChildItem -Path build -Filter CPMClient.dll -Recurse | Select-Object -First 1
+
+          $dll = Get-ChildItem -Path build -Filter CPMClient.dll -Recurse |
+            Select-Object -First 1
 
           if (-not $dll) {
             throw "CPMClient.dll não foi encontrada."
