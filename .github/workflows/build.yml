@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     name: Gerar CPMClient.dll
-    runs-on: windows-latest
+    runs-on: windows-2022
 
     steps:
       - name: Baixar código
